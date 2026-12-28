@@ -15,12 +15,14 @@ class Match{
  minute(){const h=this.half;const e=[0,0,45,90,105][h];return Math.min(e+(h>2?15:45),e+this.phys/HALF*45)}
  say(t,text,type,x){this.ev.push({m:Math.max(1,Math.ceil(this.minute())),t,text,type,...x})}
  fx(t,x){return t?105-x:x} fy(t,y){return t?68-y:y}
- recalc(){const m=this.minute();for(const T of this.T)for(const p of T.ps){const r=roleOf(p.pos,p.rk);p.fx=r[4];p.suit=[...r[3]].some(c=>p.tr.includes(c))}for(const t of this.T){const d=t.mods||{},o=this.T[1-t.i];const lead=t.ps.filter(p=>p.on&&p.tr.includes('L')).length*.5;
+ recalc(){const m=this.minute();for(const T of this.T)for(const p of T.ps){const r=roleOf(p.pos,p.rk);p.fx=r[4];p.suit=[...r[3]].some(c=>p.tr.includes(c))}for(const t of this.T){const d=t.mods||{},o=this.T[1-t.i];const tk=t.tk||{},cap=t.ps.find(p=>p.on&&p.src.id===tk.cap)||(tk.cap==null?this.autoCap(t):null),lead=t.ps.filter(p=>p.on&&p.tr.includes('L')).length*.5+(cap?cap.tr.includes('L')?1.2:.5:0);t.capt=cap;
   const und=d.under&&o.rate>t.rate?d.under:0;
-  for(const p of t.ps){const f=fit(p.src,p.pos)*(.84+.16*p.stam/100);let add=(d.all||0)+und+Math.min(lead,2)+t.boost+(p.src.form||0);
+  for(const p of t.ps){const f=fit(p.src,p.pos)*(.84+.16*p.stam/100);let add=(d.all||0)+und+Math.min(lead,2.5)+t.boost+(p.src.form||0);
    if(d.clough&&p.o<=75)add+=d.clough;if(d.fergie&&m>=75)add+=6;if(p.tr.includes('C')&&m>=75)add+=5;
    if(d.form&&d.form==t.tac.form)add+=1;if(p.suit)add+=1.5;
    for(const k of['pac','sho','pas','dri','def','phy','gk'])p.e[k]=(p.a[k]+add+(d[k]||0))*f}}}
+ autoCap(t){return t.ps.filter(p=>p.on).sort((a,b)=>b.tr.includes('L')-a.tr.includes('L')||b.o-a.o)[0]}
+ taker(t,k,auto){const id=(this.T[t].tk||{})[k],p=id==null?null:this.act(t).find(q=>q.src.id===id);return p||auto}
  act(t){return this.T[t].ps.filter(p=>p.on)}
  near(t,x,y,no){let b=null,bd=1e9;for(const p of this.T[t].ps)if(p.on&&p!==no){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;b=p}}return[b,bd]}
  give(p){this.owner=p;this.fl=null;if(this.poss!==p.t)this.poss=p.t;p.think=.12+R()*.24;p.car=0;p.s.tch++;this.ball.x=p.x;this.ball.y=p.y;this.ball.z=0}
@@ -85,10 +87,10 @@ class Match{
   if(card){if(card=='yel'){q.s.y++;T.st.yel++;this.say(o,`Yellow card: ${nm(q)}.`,'yel')}else{q.s.r=1;T.st.red++;q.on=false;this.say(o,`Red card! ${nm(q)} is sent off.`,'red')}}
   this.owner=null;this.ball.x=p.x;this.ball.y=p.y;this.ball.z=0;this.lastPass=null;
   if(x>88.5&&Math.abs(y-34)<20){this.say(t,`Penalty to ${this.T[t].name}! ${nm(q)} brings down ${nm(p)}.`,'pen');this.penalty(t);return}
-  if(x>72&&Math.hypot(105-x,y-34)<31){const k=this.act(t).sort((a,b)=>(b.e.sho+b.e.pas+(b.tr.includes('F')?18:0))-(a.e.sho+a.e.pas+(a.tr.includes('F')?18:0)))[0];
+  if(x>72&&Math.hypot(105-x,y-34)<31){const k0=this.act(t).sort((a,b)=>(b.e.sho+b.e.pas+(b.tr.includes('F')?18:0))-(a.e.sho+a.e.pas+(a.tr.includes('F')?18:0)))[0],k=this.taker(t,'fk',k0);
    this.stop(1.5,()=>{k.x=this.ball.x;k.y=this.ball.y;this.owner=k;this.poss=t;k.s.tch++;if(R()<.62)this.shoot(k,.055+(k.tr.includes('F')?.055:0),'fk');else this.cross(k)});return}
   this.stop(.7,()=>{p.on?this.give(p):this.give(this.near(t,this.ball.x,this.ball.y)[0])})}
- penalty(t){const k=this.act(t).sort((a,b)=>b.e.sho-a.e.sho)[0],sx=this.fx(t,94);this.ball.x=sx;this.ball.y=34;
+ penalty(t){const k=this.taker(t,'pen',this.act(t).sort((a,b)=>b.e.sho-a.e.sho)[0]),sx=this.fx(t,94);this.ball.x=sx;this.ball.y=34;
   for(const T of this.T)for(const p of T.ps)if(p.on){const T0=T.i==t;p.set=p===k?[this.fx(t,92),34]:p.pos=='GK'&&!T0?[this.fx(t,104.5),34]:[this.fx(t,84-R()*5),12+R()*44];if(p.pos=='GK'&&T0)p.set=null}
   this.stop(2.4,()=>{k.x=this.ball.x;k.y=34;this.owner=k;this.poss=t;this.shoot(k,.76,'pen')})}
  decide(p){const t=p.t,T=this.T[t],tac=T.tac,x=this.fx(t,p.x),y=this.fy(t,p.y),[,n]=this.near(1-t,p.x,p.y);
@@ -124,7 +126,7 @@ class Match{
    else if(R()<.3){const g=this.act(1-t).find(q=>q.pos=='GK');g.x=x1;g.y=y1;this.lastPass=null;this.give(g)}
    else{D.x=x1;D.y=y1;this.lastPass=null;this.owner=D;const cx=this.fx(t,72+R()*14),cy=8+R()*52;this.kick(cx,cy,20,5,()=>{const[a,da]=this.near(0,cx,cy),[b,db]=this.near(1,cx,cy);this.give(da<db?a:b)},{t:1-t})}},{t,to:c})}
  corner(t){const T=this.T[t];T.st.corners++;const top=R()<.5,cy=top?67.5:.5;this.ball.x=this.fx(t,104.6);this.ball.y=this.fy(t,cy);this.owner=null;
-  const k=this.act(t).filter(p=>p.pos!='GK'&&p.pos!='CB').sort((a,b)=>b.e.pas+(b.tr.includes('F')?15:0)-a.e.pas-(a.tr.includes('F')?15:0))[0]||this.act(t)[1];
+  const k=this.taker(t,'cor',null)||this.act(t).filter(p=>p.pos!='GK'&&p.pos!='CB').sort((a,b)=>b.e.pas+(b.tr.includes('F')?15:0)-a.e.pas-(a.tr.includes('F')?15:0))[0]||this.act(t)[1];
   let n=0;for(const p of T.ps)if(p.on){const l=LINE[p.pos];p.set=p===k?[this.ball.x,this.ball.y]:l==0?[this.fx(t,30),34]:p.pos=='RB'||p.pos=='LB'?[this.fx(t,62),this.fy(t,p.pos=='RB'?46:22)]:[this.fx(t,92+(n*3.7)%9),this.fy(t,24+(n++*5.3)%21)]}
   n=0;for(const p of this.T[1-t].ps)if(p.on)p.set=p.pos=='GK'?[this.fx(t,103.5),34]:p.pos=='ST'?[this.fx(t,66),this.fy(t,26+n*7)]:[this.fx(t,95+(n*3.1)%8),this.fy(t,23+(n++*4.7)%23)];
   this.poss=t;this.stop(1.7,()=>{k.x=this.ball.x;k.y=this.ball.y;this.owner=k;k.s.tch++;this.cross(k,true)})}

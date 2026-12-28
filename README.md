@@ -1,6 +1,6 @@
 # Last Dance XI
 
-A football manager game for the browser. Draft a manager, eleven players and a bench from retired greats and outsiders on a tight budget, then play a short Champions League run, or play a friend live 1v1 with a 4-letter code.
+A football manager game for the browser. Draft a manager, eleven players and a bench from retired greats and outsiders on a tight budget, then play a short Champions League run, or play a friend live 1v1 with a 4-letter code: draft from mixed, icons-only or current-only pools, or pick a real club or prime team.
 
 - `data.js`: players, clubs, managers, formations and roles
 - `engine.js`: match engine
