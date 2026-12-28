@@ -1,0 +1,12 @@
+# Last Dance XI
+
+A football manager game for the browser. Draft a manager, eleven players and a bench from retired greats and outsiders on a tight budget, then play a short Champions League run, or play a friend live 1v1 with a 4-letter code.
+
+- `data.js`: players, clubs, managers, formations and roles
+- `engine.js`: match engine
+- `ui.js`: screens, tournament and online rules
+- `net.js`: phone-to-phone connection using [PeerJS](https://peerjs.com) (MIT, bundled as `peerjs.min.js`)
+
+Plain HTML and JavaScript with no build step. To run it locally: `python3 -m http.server`.
+
+Unofficial fan game, not connected to UEFA or any club. Ratings and prices are made up.
