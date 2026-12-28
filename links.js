@@ -25,7 +25,7 @@ Real Madrid 2010-13|Casillas,Arbeloa,Pepe,R. Carvalho,Marcelo,Xabi Alonso,Khedir
 Real Madrid 2012-14|Casillas,Arbeloa,Pepe,Marcelo,Xabi Alonso,Khedira,Modrić,Bale,C. Ronaldo
 Real Madrid 2014-18|Marcelo,Pepe,Nacho,Casemiro,Kroos,Modrić,Bale,C. Ronaldo
 Real Madrid 2019-22|Courtois,Marcelo,Nacho,Casemiro,Kroos,Modrić,Valverde,E. Hazard,Bale,Vinícius Jr
-Real Madrid 2023-24|Courtois,Nacho,Kroos,Modrić,Valverde,Tchouaméni,Camavinga,Güler,Bellingham,Vinícius Jr
+Real Madrid 2023-24|Courtois,Rüdiger,Rodrygo,Nacho,Kroos,Modrić,Valverde,Tchouaméni,Camavinga,Güler,Bellingham,Vinícius Jr
 Barcelona 1989-94|Koeman,M. Laudrup,Stoichkov
 Barcelona 1993-94|Koeman,M. Laudrup,Stoichkov,Romário
 Barcelona 2004-07|Valdés,Puyol,Márquez,Van Bronckhorst,Xavi,Iniesta,Deco,Messi,Ronaldinho,Eto'o
@@ -34,7 +34,7 @@ Barcelona 2009-10|Valdés,Puyol,Piqué,Márquez,Abidal,Busquets,Yaya Touré,Xavi
 Barcelona 2010-13|Valdés,Puyol,Piqué,Mascherano,Abidal,Busquets,Xavi,Iniesta,Fàbregas,Messi,David Villa
 Barcelona 2014-18|Piqué,Mascherano,Busquets,Iniesta,Rakitić,Messi,L. Suárez
 Barcelona 2019-20|Piqué,Busquets,Rakitić,Messi,L. Suárez,Griezmann
-Barcelona 2023-26|Koundé,Cubarsí,Pedri,Fermín,Yamal,Raphinha,Lewandowski
+Barcelona 2023-26|Koundé,Balde,F. de Jong,Cubarsí,Pedri,Fermín,Yamal,Raphinha,Lewandowski
 Inter Miami 2024-25|Busquets,Messi,L. Suárez
 Arsenal 1999-2000|Seaman,T. Adams,Vieira,Ljungberg,Overmars,Bergkamp,Kanu,Henry
 Arsenal 2001-04|Campbell,Ashley Cole,Vieira,Ljungberg,Pires,Bergkamp,Kanu,Henry
@@ -43,7 +43,7 @@ Arsenal 2006-07|Lehmann,Eboué,Djourou,Senderos,Clichy,Gilberto,Flamini,Song,A. 
 Arsenal 2010-11|Eboué,Djourou,Clichy,Song,A. Diaby,Wilshere,Fàbregas,Rosický,Nasri,Arshavin,Walcott,Chamakh,Bendtner,Van Persie
 Arsenal 2013-15|Mertesacker,Arteta,Flamini,A. Diaby,Wilshere,Rosický,Özil,Walcott
 Arsenal 2021-22|Gabriel,Partey,Ødegaard,Saka,Martinelli,Lacazette
-Arsenal 2023-25|Raya,Timber,Gabriel,Partey,Rice,Ødegaard,Saka,Martinelli
+Arsenal 2023-25|Raya,Timber,Saliba,Havertz,Gabriel,Partey,Rice,Ødegaard,Saka,Martinelli
 Man United 1996-97|Schmeichel,G. Neville,Roy Keane,Scholes,Beckham,Cantona,Solskjær
 Man United 1998-99|Schmeichel,G. Neville,Stam,Roy Keane,Scholes,Beckham,Solskjær
 Man United 2002-03|Barthez,G. Neville,Ferdinand,Blanc,Silvestre,Roy Keane,Scholes,Verón,Beckham,Solskjær,Forlán,Van Nistelrooy
@@ -69,10 +69,10 @@ Liverpool 2008-10|Hyypiä,Carragher,Agger,Škrtel,Fábio Aurélio,Mascherano,Ger
 Liverpool 2010-11|Carragher,Agger,Škrtel,G. Johnson,Konchesky,Gerrard,Kuyt,Torres
 Liverpool 2011-12|G. Johnson,Carragher,Agger,Škrtel,José Enrique,Gerrard,C. Adam,Downing,Kuyt,L. Suárez
 Liverpool 2018-21|Alisson,Van Dijk,Wijnaldum,Salah,Mané
-Liverpool 2023-25|Alisson,Van Dijk,Mac Allister,Szoboszlai,Salah,D. Núñez
+Liverpool 2023-25|Alisson,Van Dijk,Gravenberch,Gakpo,Mac Allister,Szoboszlai,Salah,D. Núñez
 Man City 2009-10|Given,Zabaleta,Kompany,Lescott,Barry,N. de Jong,S. Ireland,Wright-Phillips,Adebayor
 Man City 2011-12|Zabaleta,Kompany,Lescott,Clichy,Kolarov,Barry,N. de Jong,Yaya Touré,Nasri,Agüero
-Man City 2023-25|Gvardiol,Rodri,M. Nunes,De Bruyne,Doku,Haaland
+Man City 2023-25|R. Dias,Kovačić,Foden,Gvardiol,Rodri,M. Nunes,De Bruyne,Doku,Haaland
 Man City 2025-26|Donnarumma,Gvardiol,M. Nunes,Rodri,Reijnders,Doku,Haaland
 Tottenham 2006-08|Robinson,Assou-Ekotto,Jenas,Lennon,Robbie Keane,Defoe,Berbatov
 Tottenham 2009-10|Gomes,Hutton,Assou-Ekotto,Palacios,Jenas,Modrić,Kranjčar,Bentley,Lennon,Bale,Robbie Keane,Defoe,Crouch,Pavlyuchenko
@@ -89,7 +89,7 @@ Bayern 2014-15|Neuer,Lahm,Xabi Alonso,Schweinsteiger,Robben,Ribéry,T. Müller,L
 Bayern 2015-17|Neuer,Lahm,Xabi Alonso,Kimmich,Robben,Ribéry,Coman,T. Müller,Lewandowski
 Bayern 2021-22|Neuer,Upamecano,Kimmich,Goretzka,Musiala,Coman,T. Müller,Lewandowski
 Bayern 2022-23|Neuer,Upamecano,Kimmich,Goretzka,Musiala,Coman,T. Müller,Mané
-Bayern 2024-25|Neuer,Upamecano,Kimmich,Pavlović~c,Goretzka,Musiala,Olise,Coman,T. Müller,Kane
+Bayern 2024-25|Neuer,Kim Min-jae,Laimer,Gnabry,Upamecano,Kimmich,Pavlović~c,Goretzka,Musiala,Olise,Coman,T. Müller,Kane
 Dortmund 2012-14|Reus,Lewandowski
 Dortmund 2021-22|Kobel,Bellingham,Reus,Haaland
 Dortmund 2023-24|Kobel,Schlotterbeck,Nmecha,Reus
@@ -154,7 +154,7 @@ const FROM={FR:'Konaté,Tchouaméni,Camavinga,Mbappé,Zaïre-Emery,Doué,Dembél
  const get=n=>{const[c,f]=n.split('~'),l=by[c]||[];const o=f?[]:l.filter(p=>p.set!='c');return o.length?o:l.filter(p=>p.set=='c')};
  globalThis.LINK_MISS=[];const SN=[];const add=(label,ps)=>{const i=SN.push(label)-1;ps.forEach(p=>p.g.push(i))};
  SIDES.split('\n').forEach(l=>{const[s,n]=l.split('|');add(s,n.split(',').flatMap(x=>{const r=get(x);if(!r.length)LINK_MISS.push(s+': '+x);return r}))});
- const clubs={};POOL.forEach(p=>{if(p.set=='a'||p.set=='c'||p.set=='p')(clubs[p.set=='p'?p.club:p.club+(p.set=='a'?'':' this season')]??=[]).push(p)});for(const k in clubs)add(k,clubs[k]);
+ const clubs={};POOL.forEach(p=>{if(p.set=='a'||p.set=='c'||p.set=='x'||p.set=='p')(clubs[p.set=='p'?p.club:p.club+(p.set=='a'?'':' this season')]??=[]).push(p)});for(const k in clubs)add(k,clubs[k]);
  for(const n in FROM)FROM[n].split(',').forEach(x=>(by[x.split('~')[0]]||[]).filter(p=>p.set=='c').forEach(p=>p.nt=n));
  globalThis.SIDE_NAMES=SN}
 // 2 = were teammates, 1 = same country, 0 = no link

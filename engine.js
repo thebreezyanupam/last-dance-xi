@@ -11,7 +11,7 @@ class Match{
   this.ball={x:52.5,y:34,z:0};this.owner=null;this.fl=null;this.pause=0;this.heatT=0;this.first=R()<.5?0:1;this.lastPass=null;
   this.recalc();this.kickoff(this.first);this.say(0,'Kick-off.','info')}
  mk(src,t,j){const s=FORMS[this.T[t].tac.form][j];return{src,name:src.name,o:src.o,tr:src.tr||'',t,j,pos:s[0],num:src.num||j+1,a:src.a,x:0,y:0,sp:0,stam:src.cond??100,on:true,rk:src.role||'',think:0,cool:0,stun:0,run:0,e:{},in:this.minute?this.minute():0,
-  s:{g:0,a:0,sh:0,sot:0,xg:0,pa:0,pc:0,kp:0,dr:0,tk:0,in:0,sv:0,fl:0,y:0,r:0,km:0,tch:0,con:0},heat:new Array(96).fill(0)}}
+  s:{mc:0,er:0,g:0,a:0,sh:0,sot:0,xg:0,pa:0,pc:0,kp:0,dr:0,tk:0,in:0,sv:0,fl:0,y:0,r:0,km:0,tch:0,con:0},heat:new Array(96).fill(0)}}
  minute(){const h=this.half;const e=[0,0,45,90,105][h];return Math.min(e+(h>2?15:45),e+this.phys/HALF*45)}
  say(t,text,type,x){this.ev.push({m:Math.max(1,Math.ceil(this.minute())),t,text,type,...x})}
  fx(t,x){return t?105-x:x} fy(t,y){return t?68-y:y}
@@ -37,7 +37,7 @@ class Match{
  step(dt){
   if(this.done||this.wait)return;this.phys+=dt;
   const L=this.half>2?HALF/3:HALF;
-  if(this.phys>=L&&!(this.fl&&this.fl.shot)){this.endHalf();return}
+  if(this.phys>=L&&!(this.fl&&this.fl.shot)&&!this.pen){this.endHalf();return}
   this.heatT+=dt;const tick=this.heatT>=1;if(tick){this.heatT=0;this.recalc()}
   if(this.pause>0){this.pause-=dt;for(const T of this.T)for(const p of T.ps)if(p.on&&p.set)this.go(p,p.set[0],p.set[1],12,dt);
    if(this.fl)this.fly(dt);
@@ -82,19 +82,21 @@ class Match{
   for(const q of T.ps){if(!q.on||q.cool>0||q.stun>0||q.pos=='GK')continue;if(Math.hypot(q.x-p.x,q.y-p.y)>1.9)continue;q.cool=.9;
    const own=this.fx(p.t,p.x),win=cl(.33+(q.e.def*.75+q.e.phy*.25-p.e.dri*.8-p.e.phy*.2)*.0065,.08,.72),foul=.13*(q.tr.includes('H')?1.8:1)*(own>88?.32:1),r=R();
    if(r<foul){this.foul(q,p);return}
-   if(r<foul+win*(1-foul)){q.s.tk++;T.st.tck++;p.stun=.7;p.s.lost=(p.s.lost||0)+1;this.lastPass=null;this.give(q);q.think+=.2;return}
+   if(r<foul+win*(1-foul)){q.s.tk++;T.st.tck++;p.stun=.7;p.s.lost=(p.s.lost||0)+1;this.loss={p,at:this.phys};this.lastPass=null;this.give(q);q.think+=.2;return}
    p.s.dr++;q.stun=.9;p.think=Math.min(p.think,.35);if(own>85&&R()<.25)p.think=0;return}}
  foul(q,p){const o=q.t,t=p.t,x=this.fx(t,p.x),y=this.fy(t,p.y),T=this.T[o];q.s.fl++;T.st.fouls++;let card='';const hot=q.tr.includes('H')?1.6:1;
   if(R()<.012*hot)card='red';else if(R()<.2*hot)card=q.s.y?'red':'yel';
   if(card){if(card=='yel'){q.s.y++;T.st.yel++;this.say(o,`Yellow card: ${nm(q)}.`,'yel')}else{q.s.r=1;T.st.red++;q.on=false;this.say(o,`Red card! ${nm(q)} is sent off.`,'red')}}
   this.owner=null;this.ball.x=p.x;this.ball.y=p.y;this.ball.z=0;this.lastPass=null;
   if(x>88.5&&Math.abs(y-34)<20){this.say(t,`Penalty to ${this.T[t].name}! ${nm(q)} brings down ${nm(p)}.`,'pen');this.penalty(t);return}
-  if(x>72&&Math.hypot(105-x,y-34)<31){const k0=this.act(t).sort((a,b)=>(b.e.sho+b.e.pas+(b.tr.includes('F')?18:0))-(a.e.sho+a.e.pas+(a.tr.includes('F')?18:0)))[0],k=this.taker(t,'fk',k0);
-   this.stop(1.5,()=>{k.x=this.ball.x;k.y=this.ball.y;this.owner=k;this.poss=t;k.s.tch++;if(R()<.62)this.shoot(k,.055+(k.tr.includes('F')?.055:0),'fk');else this.cross(k)});return}
+  if(x>72&&Math.hypot(105-x,y-34)<31){const k0=this.act(t).sort((a,b)=>(b.e.sho+b.e.pas+(b.tr.includes('F')?18:0))-(a.e.sho+a.e.pas+(a.tr.includes('F')?18:0)))[0],k=this.taker(t,'fk',k0),bx=p.x,by=p.y;this.say(t,`Free kick in a good spot. ${nm(k)} stands over it.`,'fk',{p:nm(k)});
+   {const gx=this.fx(t,105),L=Math.hypot(gx-bx,34-by)||1,ux=(gx-bx)/L,uy=(34-by)/L;k.set=[bx-ux*2.4,by-uy*2.4];const W=this.act(o).filter(z=>z.pos!='GK').sort((a,b)=>Math.hypot(a.x-bx,a.y-by)-Math.hypot(b.x-bx,b.y-by));W.slice(0,4).forEach((z,i)=>z.set=[bx+ux*8+uy*(i-1.5)*1.5,by+uy*8-ux*(i-1.5)*1.5]);W.slice(4,9).forEach((z,i)=>z.set=[this.fx(t,94+i%2*3),this.fy(t,24+i*5)]);this.act(t).filter(z=>z!==k&&LINE[z.pos]>=2).forEach((z,i)=>z.set=[this.fx(t,92+i%3*3),this.fy(t,22+i*5)])}
+   this.stop(1.9,()=>{k.x=this.ball.x;k.y=this.ball.y;this.owner=k;this.poss=t;k.s.tch++;if(R()<.62)this.shoot(k,.055+(k.tr.includes('F')?.055:0),'fk');else this.cross(k)});return}
   this.stop(.7,()=>{p.on?this.give(p):this.give(this.near(t,this.ball.x,this.ball.y)[0])})}
+ penResult(res){const{t,k}=this.pen;this.wait='';this.pen=null;k.x=this.ball.x;k.y=34;this.owner=k;this.poss=t;this.shoot(k,.76,'pen',res)}
  penalty(t){const k=this.taker(t,'pen',this.act(t).sort((a,b)=>b.e.sho-a.e.sho)[0]),sx=this.fx(t,94);this.ball.x=sx;this.ball.y=34;
   for(const T of this.T)for(const p of T.ps)if(p.on){const T0=T.i==t;p.set=p===k?[this.fx(t,92),34]:p.pos=='GK'&&!T0?[this.fx(t,104.5),34]:[this.fx(t,84-R()*5),12+R()*44];if(p.pos=='GK'&&T0)p.set=null}
-  this.stop(2.4,()=>{k.x=this.ball.x;k.y=34;this.owner=k;this.poss=t;this.shoot(k,.76,'pen')})}
+  this.pen={t,k};this.stop(2.4,()=>{if(this.inter)this.wait='pen';else this.penResult()})}
  decide(p){const t=p.t,T=this.T[t],tac=T.tac,x=this.fx(t,p.x),y=this.fy(t,p.y),[,n]=this.near(1-t,p.x,p.y);
   const xg=p.pos=='GK'?0:this.xg(x,y,n),V=(a,b,m)=>.04+.07*(a/105)**2+.72*this.xg(a,b,m);
   let best=null,bv=-1;const off=this.line(t);
@@ -119,7 +121,7 @@ class Match{
   if(R()<.16){const ey=b.qy>34?69:-1;this.kick(x1,this.fy(t,ey),sp,h,()=>this.stop(.6,()=>{const r=this.near(1-t,this.ball.x,this.ball.y)[0];r.x=this.ball.x;r.y=cl(this.ball.y,1,67);this.give(r)}),{t});return}
   // intercepted by the defender closest to the lane
   let w=null,wd=1e9;for(const o of this.T[1-t].ps)if(o.on){const u=cl(((o.x-p.x)*(x1-p.x)+(o.y-p.y)*(y1-p.y))/(b.d*b.d),.2,1),d=Math.hypot(p.x+u*(x1-p.x)-o.x,p.y+u*(y1-p.y)-o.y);if(d<wd){wd=d;w=[o,u]}}
-  const[o,u]=w,ix=p.x+u*(x1-p.x),iy=p.y+u*(y1-p.y);this.kick(ix,iy,sp,h,()=>{o.s.in++;this.T[1-t].st.int++;if(wd<5){o.x=ix;o.y=iy}else{this.poss=1-t;return}this.give(o)},{to:o,t})}
+  const[o,u]=w,ix=p.x+u*(x1-p.x),iy=p.y+u*(y1-p.y);this.kick(ix,iy,sp,h,()=>{o.s.in++;this.T[1-t].st.int++;this.loss={p,at:this.phys};if(wd<5){o.x=ix;o.y=iy}else{this.poss=1-t;return}this.give(o)},{to:o,t})}
  cross(p,corner){const t=p.t,T=this.T[t];p.s.pa++;T.st.pas++;const air=q=>q.e.phy+(q.tr.includes('A')?12:0)+(q.fx.air||0)+((T.mods&&T.mods.air)||0);
   const c=this.act(t).filter(q=>q!==p&&q.pos!='GK').map(q=>[q,air(q)*.5+q.e.sho*.35+R()*30-Math.hypot(this.fx(t,q.x)-97,this.fy(t,q.y)-34)*.9]).sort((a,b)=>b[1]-a[1])[0][0];
   const D=this.act(1-t).filter(q=>q.pos!='GK').map(q=>[q,q.e.phy*.5+q.e.def*.5+(q.tr.includes('A')?10:0)+R()*26-Math.hypot(q.x-c.x,q.y-c.y)*.9]).sort((a,b)=>b[1]-a[1])[0][0];
@@ -129,14 +131,16 @@ class Match{
    else{D.x=x1;D.y=y1;this.lastPass=null;this.owner=D;const cx=this.fx(t,72+R()*14),cy=8+R()*52;this.kick(cx,cy,20,5,()=>{const[a,da]=this.near(0,cx,cy),[b,db]=this.near(1,cx,cy);this.give(da<db?a:b)},{t:1-t})}},{t,to:c})}
  corner(t){const T=this.T[t];T.st.corners++;const top=R()<.5,cy=top?67.5:.5;this.ball.x=this.fx(t,104.6);this.ball.y=this.fy(t,cy);this.owner=null;
   const k=this.taker(t,'cor',null)||this.act(t).filter(p=>p.pos!='GK'&&p.pos!='CB').sort((a,b)=>b.e.pas+(b.tr.includes('F')?15:0)-a.e.pas-(a.tr.includes('F')?15:0))[0]||this.act(t)[1];
+  this.say(t,`Corner to ${T.name}. ${nm(k)} takes it.`,'corner',{p:nm(k)});
   let n=0;for(const p of T.ps)if(p.on){const l=LINE[p.pos];p.set=p===k?[this.ball.x,this.ball.y]:l==0?[this.fx(t,30),34]:p.pos=='RB'||p.pos=='LB'?[this.fx(t,62),this.fy(t,p.pos=='RB'?46:22)]:[this.fx(t,92+(n*3.7)%9),this.fy(t,24+(n++*5.3)%21)]}
   n=0;for(const p of this.T[1-t].ps)if(p.on)p.set=p.pos=='GK'?[this.fx(t,103.5),34]:p.pos=='ST'?[this.fx(t,66),this.fy(t,26+n*7)]:[this.fx(t,95+(n*3.1)%8),this.fy(t,23+(n++*4.7)%23)];
   this.poss=t;this.stop(1.7,()=>{k.x=this.ball.x;k.y=this.ball.y;this.owner=k;k.s.tch++;this.cross(k,true)})}
- shoot(p,xg,kind=''){const t=p.t,T=this.T[t],O=this.T[1-t],gk=this.act(1-t).find(q=>q.pos=='GK');const lp=this.lastPass&&this.lastPass.q===p&&this.phys-this.lastPass.at<4?this.lastPass.p:null;
+ shoot(p,xg,kind='',force){const t=p.t,T=this.T[t],O=this.T[1-t],gk=this.act(1-t).find(q=>q.pos=='GK');const lp=this.lastPass&&this.lastPass.q===p&&this.phys-this.lastPass.at<4?this.lastPass.p:null;
   p.s.sh++;p.s.xg+=xg;T.st.shots++;T.st.xg+=xg;if(lp){lp.s.kp++}
   const g=gk?gk.e.gk:45,fin=kind=='head'?p.e.phy*.5+p.e.sho*.5:p.e.sho;
   let pg=kind=='pen'?cl(.77+(fin-80)*.005-(g-80)*.006,.5,.92):cl(xg*1.22*Math.exp((fin-76)*.015)*Math.exp(-(g-78)*.017),.003,.75);
-  const r=R();let res;if(r<pg)res='goal';else{const q=R();if(kind=='pen')res=q<.7?'save':'off';else res=q<.36?'save':q<.60?'block':'off';if(res=='save'&&!gk)res='off'}
+  const r=R();let res;if(r<pg)res='goal';else{const q=R();if(kind=='pen')res=q<.7?'save':'off';else res=q<.36?'save':q<.60?'block':'off';if(res=='save'&&!gk)res='off'}if(force)res=force;if(res!='goal'&&xg>.12&&kind!='pen')p.s.mc++;
+  const ll=this.loss;if(ll&&ll.p.t!==t&&this.phys-ll.at<5&&this.phys>=ll.at)ll.p.s.er++;this.loss=null;
   const sx=this.fx(t,p.x),sy=this.fy(t,p.y),sh={t,x:p.x,y:p.y,xg,res,p:p.name,m:Math.ceil(this.minute())};this.shots.push(sh);
   this.mom[cl(Math.floor(this.minute()/3),0,44)][t]+=xg*2.2+.12;
   const yo=res=='off'?(R()<.5?-1:1)*(4.6+R()*5):(R()-.5)*6.6;
@@ -161,14 +165,22 @@ class Match{
   else if(lv){this.say(0,'Still level. It goes to penalties.','info');this.wait='pens'}else this.finish()}
  next(){this.wait='';this.half++;this.phys=0;for(const T of this.T)for(const p of T.ps)p.stam=Math.min(100,p.stam+3);this.say(0,(this.half==2?'Second half.':'Extra time.')+' The teams change ends.','info');this.kickoff(this.half%2?this.first:1-this.first)}
  finish(){this.say(0,`Full-time: ${this.T[0].score}-${this.T[1].score}.`,'info');this.done=true}
- sub(t,j,src){const T=this.T[t],o=T.ps[j],n=this.mk(src,t,j);n.x=o.x;n.y=o.y;o.out=this.minute();o.on=false;T.ps[j]=n;T.all.push(n);T.subs++;if(this.owner===o)this.owner=n;if(this.fl&&this.fl.to===o)this.fl.to=null;if(this.lastPass&&this.lastPass.q===o)this.lastPass=null;
+ sub(t,j,src){const T=this.T[t],o=T.ps[j],n=this.mk(src,t,j);n.x=52.5;n.y=0;(this.ghosts=this.ghosts||[]).push({x:o.x,y:o.y,num:o.num,t});o.out=this.minute();o.on=false;T.ps[j]=n;T.all.push(n);T.subs++;if(this.owner===o)this.owner=n;if(this.fl&&this.fl.to===o)this.fl.to=null;if(this.lastPass&&this.lastPass.q===o)this.lastPass=null;
   if(this.after&&this.pause>0){this.after=()=>this.give(this.near(this.poss,this.ball.x,this.ball.y)[0])}
-  this.recalc();this.say(t,`Sub: ${nm(n)} on, ${nm(o)} off.`,'sub')}
+  this.recalc();this.say(t,`Sub: ${nm(n)} on, ${nm(o)} off.`,'sub',{p:n.num+'|'+nm(n),a:o.num+'|'+nm(o)})}
  swap(t,a,b){const T=this.T[t],S=FORMS[T.tac.form],x=T.ps[a];T.ps[a]=T.ps[b];T.ps[b]=x;for(const j of[a,b]){T.ps[j].j=j;T.ps[j].pos=S[j][0]}this.recalc()}
  shape(t,form,ps){const T=this.T[t];T.tac.form=form;T.ps=ps;ps.forEach((p,j)=>{p.j=j;p.pos=FORMS[form][j][0]});this.recalc()}
  role(t,id,k){const p=this.T[t].ps.find(q=>q.src.id===id);if(p){p.rk=k;p.src.role=k;this.recalc()}}
- rating(p){const s=p.s,T=this.T[p.t],O=this.T[1-p.t],d=LINE[p.pos]<2;let r=6.1+s.g*1.05+s.a*.75+(s.sot-s.g)*.12+s.kp*.14+s.pc*.022-(s.pa-s.pc)*.05+s.tk*.14+s.in*.09+s.dr*.05+s.sv*.24-(s.lost||0)*.05-s.con*(d?.28:0)-s.y*.3-s.r*1.6;
+ rating(p){const s=p.s,T=this.T[p.t],O=this.T[1-p.t],d=LINE[p.pos]<2;let r=6.1+s.g*1.05+s.a*.75+(s.sot-s.g)*.12+s.kp*.14+s.pc*.022-(s.pa-s.pc)*.05+s.tk*.14+s.in*.09+s.dr*.05+s.sv*.24-(s.lost||0)*.05-s.er*.3-s.mc*.12-s.con*(d?.28:0)-s.y*.3-s.r*1.6;
   if(d&&O.score==0&&this.minute()>60)r+=.6;if(this.done)r+=T.score>O.score?.3:T.score<O.score?-.2:0;return Math.round(cl(r,3,10)*10)/10}
+ // best change for team t from this bench: who looks tired or is having a bad game, and who would do better
+ advise(t,bench,skip={}){const m=this.minute();if(m<50||!bench.length)return null;const eff=(p,pos,st)=>p.o*fit(p,pos)*(.84+.16*st/100);let best=null;
+  for(const p of this.T[t].ps){if(!p.on||p.pos=='GK'||m-p.in<20&&p.in||skip[p.src.id]>m)continue;const r=this.rating(p),s=p.s,why=[];let bad=Math.max(0,6.2-r)*2.2;
+   if(p.stam<66)why.push(`energy is down to ${Math.round(p.stam)}%`);if(s.mc>=2){bad+=(s.mc-1)*1.6;why.push(`missed ${s.mc} good chances`)}if(s.er){bad+=s.er*1.4;why.push(s.er>1?`${s.er} mistakes led to shots`:'his mistake led to a shot')}
+   if((s.lost||0)>=5){bad+=1;why.push(`lost the ball ${s.lost} times`)}if(s.y&&p.tr.includes('H')){bad+=1.5;why.push('risks a second yellow')}if(r<6)why.push(`rated only ${r.toFixed(1)}`);
+   if(!why.length)continue;const cur=eff(p.src,p.pos,p.stam)-bad;
+   for(const b of bench){if(b.pos[0]=='GK')continue;const g=eff(b,p.pos,b.cond??100)-cur;if(g>(m<60?3:1)&&(!best||g>best.g))best={g,p,b,why:why.slice(0,2)}}}
+  return best}
  ai(t){const T=this.T[t],m=this.minute(),d=T.score-this.T[1-t].score,b=T.base||(T.base=T.tac.ment);T.tac.ment=m>65&&d<0?Math.min(4,b+1+(m>80?1:0)):m>70&&d>0?Math.max(0,b-1):b}
  run(){let g=0;while(!this.done&&g++<9e4){if(this.wait=='pens')return;if(this.wait)this.next();this.step(.1);if(g%300==0)this.ai(1)}}
 }

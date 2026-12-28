@@ -493,6 +493,58 @@ const TEAMS=[];
 CLUBS.forEach(c=>TEAMS.push({name:c.name,year:'',c:c.c,ink:c.ink,form:c.form,tac:c.tac,boss:c.coach,o:c.o,ids:c.ps.map((p,j)=>addP(p.name,'',[p.pos[0],...(ALT[p.pos[0]]||[])],p.o,STAR[p.name]||'',c.name,'c',{k:[c.c,c.ink],cid:c.id,cj:j}))}));
 PRIME_TXT.split('\n').forEach(l=>{const[name,year,c,ink,form,t,boss,xi]=l.split('|'),f=FORMS[form],ids=xi.split(',').map((q,j)=>{const m=q.match(/^(.*) (\d+)(?::(\w+))?$/);return addP(m[1],'',[f[j][0],...(ALT[f[j][0]]||[])],+m[2],m[3]||'',name+' '+year,'p',{k:[c,ink]})});
  TEAMS.push({name,year,c,ink,form,tac:{form,ment:+t[0],press:+t[1],tempo:+t[2],width:+t[3],line:+t[4],pass:+t[5]},boss,ids,o:Math.round(ids.reduce((s,i)=>s+POOL[i].o,0)/11)})});
+// Benches: defender, midfielder, wide player, striker. Added after every other player so saved games keep their ids.
+const BENCH_TXT=`Real Madrid|Rüdiger CB 84,Bernardo Silva CM 85,Rodrygo RW 86,Endrick ST 81
+Paris SG|Marquinhos CB 86,Fabián Ruiz CM 86,Akliouche RW 83,F. Torres ST 84
+Barcelona|Balde LB 83,F. de Jong CM 86,Olmo AM 85,Adeyemi ST 82
+Liverpool|Frimpong RB 83,Gravenberch CM 87,Gakpo LW 84,Ekitike ST 86
+Arsenal|Saliba CB 89,Zubimendi DM 86,Madueke RW 83,Havertz ST 84
+Man City|R. Dias CB 88,Kovačić CM 82,Foden AM 85,I. Ndiaye ST 83
+Bayern|Kim Min-jae CB 84,Laimer DM 84,Gnabry RW 84,Saibari AM 82
+Inter|Pavard CB 83,C. Jones CM 82,L. Henrique RW 80,P. Esposito ST 82
+Dortmund|Anton CB 82,Sabitzer CM 81,Beier RW 81,F. Silva ST 79
+Atlético|C. Romero CB 86,Hjulmand DM 84,Lee Kang-in RW 81,Sørloth ST 83
+Aston Villa|Wan-Bissaka RB 80,João Gomes DM 81,Garnacho LW 80,Abraham ST 79
+Man United|Li. Martínez CB 84,Baleba DM 82,Amad RW 84,Rashford LW 83
+Napoli|Olivera LB 80,Lobotka DM 84,Neres RW 82,Lucca ST 78
+Como|Chalobah CB 81,Caqueret CM 79,Addai RW 77,Kean ST 83
+Sporting|Debast CB 80,J. Simões CM 77,Catamo RW 80,Ioannidis ST 80
+Real Betis|Bellerín RB 78,Fornals CM 81,R. Riquelme LW 78,C. Hernández ST 81
+Galatasaray|Elmalı LB 77,Gündoğan CM 80,Sané RW 82,D. Gül ST 76
+Roma|Mancini CB 82,De Roon DM 80,Pellegrini AM 80,S. Castro ST 80
+PSV|Flamingo CB 78,Schouten DM 79,Man RW 78,Pléa ST 77
+Club Brugge|Ordóñez CB 79,Vetlesen CM 77,Diakhon RW 74,Vermant ST 75
+Bodø/Glimt|Gundersen CB 75,Evjen CM 76,Mikkelsen LW 73,Brynhildsen ST 72
+Slavia Praha|Ogbu CB 75,Moses CM 72,Šturm RW 73,Chorý ST 75
+Real Madrid 2016-17|Nacho CB 82,Kovačić CM 82,Isco AM 86,Morata ST 84
+Barcelona 2010-11|Puyol CB 88,Keita CM 82,Afellay RW 79,Bojan ST 79
+AC Milan 1988-89|F. Galli CB 81,Evani CM 82,Massaro LW 82,Virdis ST 82
+Bayern 2012-13|Van Buyten CB 82,Luiz Gustavo DM 82,Shaqiri RW 82,M. Gómez ST 85
+Man United 2007-08|O'Shea RB 80,Hargreaves DM 84,Nani LW 83,Saha ST 80
+Paris SG 2024-25|L. Hernandez LB 82,Zaïre-Emery CM 83,Barcola LW 85,G. Ramos ST 82
+Liverpool 2018-19|Gomez CB 82,Milner CM 82,Shaqiri RW 81,Origi ST 80
+Man City 2022-23|Aké CB 84,K. Phillips DM 78,Foden AM 86,J. Álvarez ST 84
+Inter 2009-10|Córdoba CB 82,Stanković CM 84,Quaresma RW 77,Balotelli ST 82
+Arsenal 2003-04|Keown CB 82,Edu CM 82,Parlour RW 81,Kanu ST 81
+Juventus 1995-96|Porrini CB 81,Jugović CM 84,Di Livio RW 82,Padovano ST 80
+Ajax 1994-95|Bogarde CB 79,R. de Boer CM 86,Van Vossen LW 78,Kanu ST 82
+Chelsea 2004-05|G. Johnson RB 79,Geremi CM 78,J. Cole RW 83,Gudjohnsen ST 84
+Dortmund 2012-13|Santana CB 79,Kehl DM 82,Großkreutz LW 81,Schieber ST 75
+Atlético 2013-14|Alderweireld CB 82,M. Suárez DM 80,R. García AM 82,Adrián ST 79
+Porto 2003-04|P. Emanuel CB 80,Bosingwa RB 79,Alenichev AM 80,McCarthy ST 82
+Roma 2000-01|Aldair CB 84,Assunção CM 82,Nakata AM 84,Delvecchio ST 82
+Napoli 2022-23|Juan Jesus CB 79,Elmas CM 80,Politano RW 82,G. Simeone ST 79
+Celtic 1966-67|O'Neill CB 78,Gallagher CM 77,Hughes LW 80,McBride ST 79
+Aston Villa 1981-82|Gibson LB 78,Heard CM 75,Blair RW 76,Donovan ST 75
+PSV 1987-88|Koot CB 77,Valckx CM 76,A. Janssen LW 78,Viscaal ST 76
+Galatasaray 1999-2000|Fatih Akyel RB 79,Emre CM 82,Hasan Şaş LW 82,Márcio ST 77
+Sporting 2023-24|St. Juste CB 79,Bragança CM 78,Edwards RW 80,Paulinho ST 79
+Real Betis 2021-22|Sabaly RB 78,Guardado CM 79,Joaquín RW 79,W. José ST 79
+Leicester 2015-16|Wasilewski CB 76,A. King CM 77,D. Gray LW 76,Ulloa ST 78
+Club Brugge 1977-78|Volders RB 76,Verheecke CM 75,Sanders RW 75,Lambert ST 78
+Bodø/Glimt 2024-25|Moe LB 74,Fet CM 76,Määttä RW 75,Helmersen ST 75`;
+{const B=Object.fromEntries(BENCH_TXT.split('\n').map(l=>l.split('|')));for(const t of TEAMS){const nm=(t.name+' '+t.year).trim(),l=B[nm]?B[nm].split(',').map(q=>q.match(/^(.*) ([A-Z]+) (\d+)$/).slice(1)):['CB','CM','RW','ST'].map(p=>['Reserve '+p,p,t.o-3]);
+ t.bench=l.map(([n,p,o])=>addP(n,'',[p,...(ALT[p]||[])],+o,'',nm,t.year?'p':B[nm]?'c':'x',{k:[t.c,t.ink]}))}}
 const MODES={mix:['Mixed','ra','Retired greats and players outside the Champions League'],icon:['Icons only','ri','Retired greats, plus prime Messi and Ronaldo'],now:['Current only','ac','Today\'s players, Champions League stars included']};
 const LINE={GK:0,RB:1,CB:1,LB:1,DM:2,CM:2,AM:3,RW:3,LW:3,ST:4};
 function fit(p,pos){if(p.pos.includes(pos))return 1;const a=p.pos[0];if((a=='GK')!=(pos=='GK'))return .45;
