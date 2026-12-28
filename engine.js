@@ -15,11 +15,13 @@ class Match{
  minute(){const h=this.half;const e=[0,0,45,90,105][h];return Math.min(e+(h>2?15:45),e+this.phys/HALF*45)}
  say(t,text,type,x){this.ev.push({m:Math.max(1,Math.ceil(this.minute())),t,text,type,...x})}
  fx(t,x){return t?105-x:x} fy(t,y){return t?68-y:y}
- recalc(){const m=this.minute();for(const T of this.T)for(const p of T.ps){const r=roleOf(p.pos,p.rk);p.fx=r[4];p.suit=[...r[3]].some(c=>p.tr.includes(c))}for(const t of this.T){const d=t.mods||{},o=this.T[1-t.i];const tk=t.tk||{},cap=t.ps.find(p=>p.on&&p.src.id===tk.cap)||(tk.cap==null?this.autoCap(t):null),lead=t.ps.filter(p=>p.on&&p.tr.includes('L')).length*.5+(cap?cap.tr.includes('L')?1.2:.5:0);t.capt=cap;
+ recalc(){const m=this.minute();for(const T of this.T)for(const p of T.ps){const r=roleOf(p.pos,p.rk);p.fx=r[4];p.suit=[...r[3]].some(c=>p.tr.includes(c))}for(const T of this.T)if(T.chem){const ids=T.ps.map(p=>p.on?p.src.id:null),k=T.tac.form+ids;if(k!==T.ck){T.ck=k;const c=chemistry(ids,T.tac.form);T.cs=c.score;T.ps.forEach((p,i)=>{p.ch=c.pts[i];p.mates=new Set})
+   for(const p of T.ps)for(const q of T.ps)if(p!==q&&p.on&&q.on&&linkOf(p.src.id,q.src.id)?.k==2)p.mates.add(q)}}
+  for(const t of this.T){const d=t.mods||{},o=this.T[1-t.i];const tk=t.tk||{},cap=t.ps.find(p=>p.on&&p.src.id===tk.cap)||(tk.cap==null?this.autoCap(t):null),lead=t.ps.filter(p=>p.on&&p.tr.includes('L')).length*.5+(cap?cap.tr.includes('L')?1.2:.5:0);t.capt=cap;
   const und=d.under&&o.rate>t.rate?d.under:0;
   for(const p of t.ps){const f=fit(p.src,p.pos)*(.84+.16*p.stam/100);let add=(d.all||0)+und+Math.min(lead,2.5)+t.boost+(p.src.form||0);
    if(d.clough&&p.o<=75)add+=d.clough;if(d.fergie&&m>=75)add+=6;if(p.tr.includes('C')&&m>=75)add+=5;
-   if(d.form&&d.form==t.tac.form)add+=1;if(p.suit)add+=1.5;
+   if(d.form&&d.form==t.tac.form)add+=1;if(p.suit)add+=1.5;add+=(p.ch||0)*.8;
    for(const k of['pac','sho','pas','dri','def','phy','gk'])p.e[k]=(p.a[k]+add+(d[k]||0))*f}}}
  autoCap(t){return t.ps.filter(p=>p.on).sort((a,b)=>b.tr.includes('L')-a.tr.includes('L')||b.o-a.o)[0]}
  taker(t,k,auto){const id=(this.T[t].tk||{})[k],p=id==null?null:this.act(t).find(q=>q.src.id===id);return p||auto}
@@ -99,9 +101,9 @@ class Match{
   for(const q of T.ps){if(!q.on||q===p||(q.pos=='GK'&&x>30))continue;let qx=this.fx(t,q.x),qy=this.fy(t,q.y);const lead=q.run>0?5:1.5;const tx=Math.min(qx+lead,102),d=Math.hypot(tx-x,qy-y);if(d<4||d>48)continue;
    const[,qn]=this.near(1-t,q.x,q.y);let block=0;const loft=d>24;
    for(const o of this.T[1-t].ps){if(!o.on)continue;const ox=this.fx(t,o.x),oy=this.fy(t,o.y),u=((ox-x)*(tx-x)+(oy-y)*(qy-y))/(d*d);if(u<.08||u>1.02)continue;const l=Math.hypot(x+u*(tx-x)-ox,y+u*(qy-y)-oy);if(l<3.2)block+=(loft&&u<.8?.03:.115)*(1-l/3.6)*(.4+o.e.def/115)}
-   const P=cl(.985-d*.0052+(p.e.pas-79)*.0042-block-(n<2?.05:0)-(qn<2?.05:0),.15,.97);
+   const mate=p.mates&&p.mates.has(q);const P=cl((mate?1.01:.985)-d*.0052+(p.e.pas-79)*.0042-block-(n<2?.05:0)-(qn<2?.05:0),.15,.97);
    const back=tx<x-3;let val=P*V(tx,qy,qn)-(1-P)*(.03+.04*(1-x/105));
-   val*=1+(back?-.12:.02)*(tac.ment-1)+(d>22?.1*(tac.pass-1)+(p.fx.lg||0):0)+(q.fx.ask||1)-1+(R()-.5)*.6;if(loft&&tac.pass==0)val*=.75;
+   val*=1+(back?-.12:.02)*(tac.ment-1)+(d>22?.1*(tac.pass-1)+(p.fx.lg||0):0)+(q.fx.ask||1)-1+(mate?.05:0)+(R()-.5)*.6;if(loft&&tac.pass==0)val*=.75;
    if(val>bv){bv=val;best={q,tx,qy,P,d,loft,qx}}}
   const eager=1+(p.fx.sh||0)+(tac.ment-2)*.05+(p.tr.includes('P')&&x>88?.1:0);
   if(xg>.03&&xg*eager*1.25>bv*(.7+R()*.55)||x>99&&xg>.05){this.shoot(p,xg);return}
