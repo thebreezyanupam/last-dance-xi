@@ -4,6 +4,8 @@ A football manager game for the browser. Draft a manager, eleven players and a b
 
 - `data.js`: players, clubs, managers, formations and roles
 - `links.js`: who played with whom, and team chemistry
+- `plans.js`: playing styles, how they counter each other, weather
+- `sound.js`: crowd, whistle and kicks, made in the browser
 - `engine.js`: match engine
 - `ui.js`: screens, tournament and online rules
 - `net.js`: phone-to-phone connection using [PeerJS](https://peerjs.com) (MIT, bundled as `peerjs.min.js`)

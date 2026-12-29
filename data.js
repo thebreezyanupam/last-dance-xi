@@ -449,7 +449,7 @@ const TPL={GK:[-30,-55,-14,-30,-40,-6],CB:[-8,-34,-10,-15,2,3],RB:[2,-20,-4,-4,-
 const KEYS=['pac','sho','pas','dri','def','phy'];
 function attrs(name,pos,o,tr=''){const h=hash(name),a={};KEYS.forEach((k,i)=>a[k]=o+TPL[pos][i]+((h>>(i*4))%7)-3);a.gk=pos=='GK'?o:20;
  if(tr.includes('S'))a.pac+=7;if(tr.includes('W'))a.dri+=5;if(tr.includes('M'))a.pas+=5;if(tr.includes('R')){a.def+=3;a.phy+=4}if(tr.includes('A'))a.phy+=6;if(tr.includes('P'))a.sho+=3;if(tr.includes('V'))a.pac-=9;
- for(const k in a)a[k]=Math.max(15,Math.min(97,Math.round(a[k])));return a}
+ for(const k in a)a[k]=Math.max(15,Math.min(99,Math.round(a[k])));return a}
 const POOL=POOL_TXT.split('\n').map((l,i)=>{const[n,nat,p,o,t,c]=l.split('|');const pos=p.split(',');return{id:i,name:n,nat,pos,o:+o,tr:t||'',club:c||'',cost:Math.max(2,Math.round(2*Math.exp((o-70)*.125))),a:attrs(n,pos[0],+o,t)}});
 const CLUBS=CLUBS_TXT.split('\n').map((l,i)=>{const[n,c,ink,form,t,tier,coach,xi]=l.split('|');const f=FORMS[form];
  const ps=xi.split(',').map((q,j)=>{const m=q.trim().match(/^(.*) (\d+)$/);return{name:m[1],o:+m[2],pos:[f[j][0]],tr:'',a:attrs(m[1],f[j][0],+m[2])}});
@@ -457,15 +457,15 @@ const CLUBS=CLUBS_TXT.split('\n').map((l,i)=>{const[n,c,ink,form,t,tier,coach,xi
 // Extra pools. set: r retired, a active outside the Champions League, i icon versions, c Champions League clubs, p prime teams
 POOL.forEach(p=>p.set=p.club?'a':'r');
 const addP=(name,nat,pos,o,tr,club,set,x={})=>{POOL.push({id:POOL.length,name,nat,pos,o,tr,club,set,cost:Math.max(2,Math.round(2*Math.exp((o-70)*.125))),a:attrs(name,pos[0],o,tr),...x});return POOL.length-1};
-addP('Messi','AR',['RW','AM','ST'],95,'WFM','Icon','i');addP('C. Ronaldo','PT',['LW','ST','RW'],95,'PSA','Icon','i');
+addP('Messi','AR',['RW','AM','ST'],98,'WFM','Icon','i');addP('C. Ronaldo','PT',['LW','ST','RW'],98,'PSA','Icon','i');
 const STAR={'Mbappé':'SP','Vinícius Jr':'SW','Bellingham':'CE','Valverde':'E','Courtois':'','Hakimi':'SE','N. Mendes':'S','Vitinha':'M','Dembélé':'W','Kvaratskhelia':'W','Yamal':'W','Pedri':'M','Raphinha':'EF','Rodri':'M','Van Dijk':'RL','Szoboszlai':'EF','Wirtz':'W','Isak':'P','Gabriel':'A','Rice':'EF','Ødegaard':'ML','Saka':'C','Gyökeres':'P','Haaland':'PA','Doku':'SW','Donnarumma':'C','Kane':'PM','Olise':'W','Musiala':'W','Kimmich':'MF','L. Díaz':'E','Upamecano':'R','Bastoni':'M','Dimarco':'F','Çalhanoğlu':'MF','Barella':'E','L. Martínez':'PL','B. Fernandes':'FM','De Bruyne':'M','Osimhen':'A','Leão':'S','Álvarez':'EP','Griezmann':'','Isco':'W','Schlotterbeck':'R','Guirassy':'P','McTominay':'C','N. Paz':'W','Antony':'W','Berg':'MF','Hauge':'W'};
 const ALT={DM:['CM'],CM:['DM'],RW:['LW'],LW:['RW'],AM:['CM']};
 // name|season|colour|number|formation|tactics|manager|XI
-const PRIME_TXT=`Real Madrid|2016-17|#ffffff|#1c2340|4-3-3|311111|Zinedine Zidane|Navas 86:C,Carvajal 86:E,Varane 87:S,Ramos 90:AC,Marcelo 88:W,Modrić 91:M,Casemiro 88:R,Kroos 90:M,Bale 88:S,Benzema 88:M,C. Ronaldo 94:PA
-Barcelona|2010-11|#a3143c|#ffffff|4-3-3|322120|Pep Guardiola|Valdés 85,Dani Alves 88:E,Piqué 88:M,Mascherano 86:R,Abidal 84,Xavi 93:M,Busquets 89:M,Iniesta 92:W,Pedro 86:E,Messi 94:WF,David Villa 88:P
+const PRIME_TXT=`Real Madrid|2016-17|#ffffff|#1c2340|4-3-3|311111|Zinedine Zidane|Navas 86:C,Carvajal 86:E,Varane 87:S,Ramos 90:AC,Marcelo 88:W,Modrić 91:M,Casemiro 88:R,Kroos 90:M,Bale 88:S,Benzema 88:M,C. Ronaldo 98:PA
+Barcelona|2010-11|#a3143c|#ffffff|4-3-3|322120|Pep Guardiola|Valdés 85,Dani Alves 88:E,Piqué 88:M,Mascherano 86:R,Abidal 84,Xavi 93:M,Busquets 89:M,Iniesta 92:W,Pedro 86:E,Messi 98:WF,David Villa 88:P
 AC Milan|1988-89|#c4161c|#ffffff|4-4-2|222121|Arrigo Sacchi|G. Galli 82,Tassotti 85:E,Costacurta 86,Baresi 93:RL,Maldini 91:R,Colombo 82:E,Rijkaard 90:R,Ancelotti 86:M,Donadoni 87:W,Gullit 91:AC,Van Basten 92:P
 Bayern|2012-13|#d8142f|#ffffff|4-2-3-1|322111|Jupp Heynckes|Neuer 89:M,Lahm 91:M,Boateng 86,Dante 84,Alaba 87:S,J. Martínez 86:R,Schweinsteiger 90:E,Robben 91:S,T. Müller 88:C,Ribéry 91:W,Mandžukić 86:A
-Man United|2007-08|#c9141f|#ffffff|4-4-2|211111|Alex Ferguson|Van der Sar 88,W. Brown 82,Ferdinand 90,Vidić 90:A,Evra 86:E,C. Ronaldo 93:SA,Scholes 87:M,Carrick 85:M,Giggs 86:W,Rooney 89:E,Tevez 87:E
+Man United|2007-08|#c9141f|#ffffff|4-4-2|211111|Alex Ferguson|Van der Sar 88,W. Brown 82,Ferdinand 90,Vidić 90:A,Evra 86:E,C. Ronaldo 98:SA,Scholes 87:M,Carrick 85:M,Giggs 86:W,Rooney 89:E,Tevez 87:E
 Paris SG|2024-25|#15305e|#ffffff|4-3-3|322120|Luis Enrique|Donnarumma 90:C,Hakimi 90:S,Marquinhos 88:L,Pacho 87,N. Mendes 90:S,J. Neves 88:E,Vitinha 91:M,Fabián Ruiz 87:M,Doué 88:W,Dembélé 92:W,Kvaratskhelia 90:W
 Liverpool|2018-19|#c8102e|#ffffff|4-3-3|322121|Jürgen Klopp|Alisson 90,Alexander-Arnold 87:MF,Matip 85,Van Dijk 92:RL,Robertson 87:E,Henderson 84:L,Fabinho 87:R,Wijnaldum 85:E,Salah 90:SP,Firmino 87:M,Mané 90:S
 Man City|2022-23|#7fc4ee|#14284b|4-3-3|321120|Pep Guardiola|Ederson 88:M,Walker 85:S,Stones 87:M,R. Dias 89:R,Akanji 85,De Bruyne 91:M,Rodri 91:M,Gündoğan 88:C,B. Silva 88:E,Haaland 92:PA,Grealish 85:W
