@@ -3,6 +3,9 @@
 const HALF=130; // seconds of play per 45 match minutes
 const cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
 const nm=p=>p.name;
+// Free kicks. Aim and the keeper's lean: left, right or power (centre). A right guess by the keeper hurts the chance most.
+const FKA=['left','right','power','cross'],FKL=['left','right','power'],fkSkill=p=>Math.min(99,Math.round((p.a.sho+p.a.pas)/2+((p.tr||'').includes('F')?10:0)));
+const fkXg=(p,d,aim,lean)=>{let v=cl(.08+(fkSkill(p)-82)*.004,.02,.17)*cl(1.55-d/45,.6,1.2);if(aim=='power')v*=d>25?1.05:.8;if((p.tr||'').includes('P')&&aim=='power')v*=1.2;return lean?v*(lean==aim?.45:1.28):v};
 class Match{
  constructor(teams,opt={}){
   this.T=teams.map((t,i)=>({...t,i,tac:{...t.tac},score:0,boost:0,st:{poss:0,shots:0,sot:0,xg:0,pas:0,pc:0,corners:0,fouls:0,yel:0,red:0,tck:0,int:0},subs:0,all:[]}));
@@ -80,7 +83,7 @@ class Match{
     this.go(p,this.fx(t,tx),this.fy(t,ty),v,dt);
     p.stam=Math.max(12,p.stam-dt*(.135+.04*tac.press+.018*tac.tempo)*.8*dr*(this.wx=='heat'?1.35:1)*(p.pos=='GK'?.25:1)*(p.tr.includes('E')?.55:p.tr.includes('V')?1.65:1)*(p.fx.st||1)*(T.fresh||1));
     if(tick){const hx=cl(Math.floor(this.fx(t,p.x)/105*12),0,11),hy=cl(Math.floor(this.fy(t,p.y)/68*8),0,7);p.heat[hx*8+hy]++}}}}
- fly(dt){const f=this.fl,B=this.ball;f.k+=dt/f.T;const k=Math.min(1,f.k);B.x=f.x0+(f.x1-f.x0)*k;B.y=f.y0+(f.y1-f.y0)*k;B.z=f.h?4*f.h*k*(1-k):0;if(f.k>=1){this.fl=null;f.end()}}
+ fly(dt){const f=this.fl,B=this.ball;f.k+=dt/f.T;const k=Math.min(1,f.k);B.x=f.x0+(f.x1-f.x0)*k;B.y=f.y0+(f.y1-f.y0)*k;B.z=(f.h?4*f.h*k*(1-k):0)+(f.z1||0)*k;if(f.k>=1){this.fl=null;f.end()}}
  kick(x1,y1,sp,h,end,x={}){const B=this.ball,d=Math.hypot(x1-B.x,y1-B.y);this.owner=null;this.fl={x0:B.x,y0:B.y,x1,y1,k:0,T:Math.max(.12,d/sp),h,end,...x}}
  challenge(p){if(p.pos=='GK')return;const o=1-p.t,T=this.T[o];
   for(const q of T.ps){if(!q.on||q.cool>0||q.stun>0||q.pos=='GK')continue;if(Math.hypot(q.x-p.x,q.y-p.y)>1.9)continue;q.cool=.9;
@@ -95,9 +98,11 @@ class Match{
   this.owner=null;this.ball.x=p.x;this.ball.y=p.y;this.ball.z=0;this.lastPass=null;
   if(x>88.5&&Math.abs(y-34)<20){this.say(t,`Penalty to ${this.T[t].name}! ${nm(q)} brings down ${nm(p)}.`,'pen');this.penalty(t);return}
   if(x>72&&Math.hypot(105-x,y-34)<31){const k0=this.act(t).sort((a,b)=>(b.e.sho+b.e.pas+(b.tr.includes('F')?18:0))-(a.e.sho+a.e.pas+(a.tr.includes('F')?18:0)))[0],k=this.taker(t,'fk',k0),bx=p.x,by=p.y;this.say(t,`Free kick in a good spot. ${nm(k)} stands over it.`,'fk',{p:nm(k)});
-   {const gx=this.fx(t,105),L=Math.hypot(gx-bx,34-by)||1,ux=(gx-bx)/L,uy=(34-by)/L;k.set=[bx-ux*2.4,by-uy*2.4];const W=this.act(o).filter(z=>z.pos!='GK').sort((a,b)=>Math.hypot(a.x-bx,a.y-by)-Math.hypot(b.x-bx,b.y-by));W.slice(0,4).forEach((z,i)=>z.set=[bx+ux*8+uy*(i-1.5)*1.5,by+uy*8-ux*(i-1.5)*1.5]);W.slice(4,9).forEach((z,i)=>z.set=[this.fx(t,94+i%2*3),this.fy(t,24+i*5)]);this.act(t).filter(z=>z!==k&&LINE[z.pos]>=2).forEach((z,i)=>z.set=[this.fx(t,92+i%3*3),this.fy(t,22+i*5)])}
-   this.sp=1;this.stop(2.2,()=>{k.x=this.ball.x;k.y=this.ball.y;this.owner=k;this.poss=t;k.s.tch++;if(R()<.62)this.shoot(k,.055+(k.tr.includes('F')?.055:0),'fk');else this.cross(k)});return}
+   {const gx=this.fx(t,105),L=Math.hypot(gx-bx,34-by)||1,ux=(gx-bx)/L,uy=(34-by)/L;k.set=[bx-ux*1.3+uy*1.5,by-uy*1.3-ux*1.5];const W=this.act(o).filter(z=>z.pos!='GK').sort((a,b)=>Math.hypot(a.x-bx,a.y-by)-Math.hypot(b.x-bx,b.y-by));W.slice(0,4).forEach((z,i)=>z.set=[bx+ux*8+uy*(i-1.5)*1.5,by+uy*8-ux*(i-1.5)*1.5]);W.slice(4,9).forEach((z,i)=>z.set=[this.fx(t,94+i%2*3),this.fy(t,24+i*5)]);this.act(t).filter(z=>z!==k&&LINE[z.pos]>=2).forEach((z,i)=>z.set=[this.fx(t,92+i%3*3),this.fy(t,22+i*5)])}
+   const ks=this.act(t).filter(z=>z.pos!='GK').sort((a,b)=>fkSkill(b.src)-fkSkill(a.src)).slice(0,4);if(!ks.includes(k)&&k.pos!='GK')ks[3]=k;this.sp=1;this.poss=t;this.stop(1.7,()=>{this.fkd={t,k,d:Math.round(Math.hypot(105-x,y-34)),ks};if(this.inter)this.wait='fk';else this.fkResult()});return}
   this.stop(.7,()=>{p.on?this.give(p):this.give(this.near(t,this.ball.x,this.ball.y)[0])})}
+ fkResult(aim,lean,id){const F=this.fkd;if(!F)return;this.wait='';this.fkd=null;const t=F.t;let k=F.k;const q=id==null?null:this.act(t).find(z=>z.src.id===id&&z.pos!='GK');if(q&&q!==k){[q.x,k.x]=[k.x,q.x];[q.y,k.y]=[k.y,q.y];k=q}if(!k.on||!this.T[t].ps.includes(k))k=this.act(t)[1];
+  aim=FKA.includes(aim)?aim:R()<.35?'cross':pick(FKL);lean=FKL.includes(lean)?lean:pick(FKL);k.set=[this.ball.x,this.ball.y];this.sp=1;this.owner=null;this.stop(.5,()=>{k.x=this.ball.x;k.y=this.ball.y;this.owner=k;this.poss=t;k.s.tch++;if(aim=='cross')this.cross(k);else this.shoot(k,fkXg(k.src,F.d,aim,lean),'fk',null,aim)})}
  penResult(res){const{t,k}=this.pen;this.wait='';this.pen=null;k.x=this.ball.x;k.y=34;this.owner=k;this.poss=t;this.shoot(k,.76,'pen',res)}
  penalty(t){const k=this.taker(t,'pen',this.act(t).sort((a,b)=>b.e.sho-a.e.sho)[0]),sx=this.fx(t,94);this.ball.x=sx;this.ball.y=34;
   for(const T of this.T)for(const p of T.ps)if(p.on){const T0=T.i==t;p.set=p===k?[this.fx(t,92),34]:p.pos=='GK'&&!T0?[this.fx(t,104.5),34]:[this.fx(t,84-R()*5),12+R()*44];if(p.pos=='GK'&&T0)p.set=null}
@@ -140,7 +145,7 @@ class Match{
   let n=0;for(const p of T.ps)if(p.on){const l=LINE[p.pos];p.set=p===k?[this.ball.x,this.ball.y]:l==0?[this.fx(t,30),34]:p.pos=='RB'||p.pos=='LB'?[this.fx(t,62),this.fy(t,p.pos=='RB'?46:22)]:[this.fx(t,92+(n*3.7)%9),this.fy(t,24+(n++*5.3)%21)]}
   n=0;for(const p of this.T[1-t].ps)if(p.on)p.set=p.pos=='GK'?[this.fx(t,103.5),34]:p.pos=='ST'?[this.fx(t,66),this.fy(t,26+n*7)]:[this.fx(t,95+(n*3.1)%8),this.fy(t,23+(n++*4.7)%23)];
   this.sp=1;this.poss=t;this.stop(2.3,()=>{k.x=this.ball.x;k.y=this.ball.y;this.owner=k;k.s.tch++;this.cross(k,true)})}
- shoot(p,xg,kind='',force){const t=p.t,T=this.T[t],O=this.T[1-t],gk=this.act(1-t).find(q=>q.pos=='GK');const lp=this.lastPass&&this.lastPass.q===p&&this.phys-this.lastPass.at<4?this.lastPass.p:null;
+ shoot(p,xg,kind='',force,aim){const t=p.t,T=this.T[t],O=this.T[1-t],gk=this.act(1-t).find(q=>q.pos=='GK');const lp=this.lastPass&&this.lastPass.q===p&&this.phys-this.lastPass.at<4?this.lastPass.p:null;
   p.s.sh++;p.s.xg+=xg;T.st.shots++;T.st.xg+=xg;if(lp){lp.s.kp++}
   const g=gk?gk.e.gk:45,fin=kind=='head'?p.e.phy*.5+p.e.sho*.5:p.e.sho;
   let pg=kind=='pen'?cl(.77+(fin-80)*.005-(g-80)*.006,.5,.92):cl(xg*1.12*Math.exp((fin-76)*.015)*Math.exp(-(g-78)*.017)*(this.wx=='rain'?1.07:1),.003,.75);
@@ -149,7 +154,7 @@ class Match{
   const sx=this.fx(t,p.x),sy=this.fy(t,p.y),sh={t,x:p.x,y:p.y,xg,res,p:p.name,m:Math.ceil(this.minute())};this.shots.push(sh);
   this.mom[cl(Math.floor(this.minute()/3),0,44)][t]+=xg*2.2+.12;
   const zc=Math.floor(R()*3),za=(kind=='head'||R()<.35?0:3)+zc,zd=res=='save'?za:(R()<.45?zc:Math.floor(R()*3))+(R()<.5?0:3),sc={k:p.name,num:p.num,g:gk?gk.name:'',d:Math.round(105-sx),y:Math.round(sy-34),r:res=='block'?'save':res,a:za,v:zd,h:kind=='head'?1:kind=='fk'?2:0,x:Math.round(xg*100)};
-  const yo=res=='off'?(R()<.5?-1:1)*(4.6+R()*5):(R()-.5)*6.6;
+  const sd=aim=='left'?-1:aim=='right'?1:0,yo=aim?(res=='off'?(sd?sd*(4.4+R()*2):(R()-.5)*5):sd?sd*(2.3+R()*.9):(R()-.5)*3):res=='off'?(R()<.5?-1:1)*(4.6+R()*5):(R()-.5)*6.6,z1=res=='block'?0:res=='off'?(Math.abs(yo)<3.7?4.6+R()*2:R()*3.4):za<3?2.3+R()*.5:.35;
   let bx=105,by=34+yo;let bl=null;if(res=='block'){bl=this.near(1-t,p.x+(t?-4:4),p.y)[0];bx=Math.min(sx+3,103);by=sy+(34-sy)*.2}
   if(res=='save'&&gk){bx=103.4;}
   if(res=='goal')bx=107;
@@ -158,12 +163,12 @@ class Match{
    if(res=='goal'){T.score++;p.s.g++;T.mor=cl(T.mor+.3,-1,1);O.mor=cl(O.mor-.25,-1,1);if(lp)lp.s.a++;for(const q of O.ps)if(q.on&&LINE[q.pos]<2)q.s.con++;
     const how=kind=='pen'?' from the spot':kind=='fk'?' with the free kick':kind=='head'?' with a header':xg<.05?' from distance':xg>.3?' from close range':'';
     this.say(t,`GOAL! ${nm(p)} scores${how}.${lp?` Assist: ${nm(lp)}.`:''}`,'goal',{p:p.name,a:lp?lp.name:'',s:this.T.map(q=>q.score),sc:kind=='pen'?0:sc});
-    this.stop(3.2,()=>this.kickoff(1-t));for(const q of T.ps)if(q.on&&q.pos!='GK')q.set=[this.fx(t,96+R()*5),this.fy(t,(sy>34?58:10)+R()*5)];for(const q of O.ps)q.set=null;return}
+    this.stop(.5,()=>this.kickoff(1-t));return}
    if(res=='save'){gk.s.sv++;gk.y=this.ball.y;gk.x=this.fx(t,103);if(xg>.12||kind=='pen')this.say(1-t,`${nm(gk)} saves from ${nm(p)}${kind=='pen'?'. Penalty saved!':''}`,'save',{sc:xg>.17&&kind!='pen'?sc:0});const z=R();
     if(z<.45)this.give(gk),gk.think=.8;else if(z<.8)this.corner(t);else this.kick(this.fx(t,94+R()*5),this.fy(t,24+R()*20),11,1,()=>{},{t});return}
    if(res=='block'){if(R()<.4)this.corner(t);else{bl.s.in++;this.poss=1-t;this.kick(cl(this.ball.x+(t?1:-1)*(4+R()*7),2,103),cl(this.ball.y+(R()-.5)*14,2,66),10,1.5,()=>{},{t:1-t})}return}
    if(xg>.15||kind=='pen')this.say(t,`${nm(p)} misses ${kind=='pen'?'the penalty':'a big chance'}.`,'miss',{sc:kind=='pen'?0:sc});
-   const g1=this.act(1-t).find(q=>q.pos=='GK')||this.act(1-t)[0];g1.set=[this.fx(t,99),34];this.stop(1.4,()=>{const g2=g1;g2.x=this.fx(t,99);g2.y=34;this.give(g2);g2.think=.5})},{t,shot:true,xg})}
+   const g1=this.act(1-t).find(q=>q.pos=='GK')||this.act(1-t)[0];g1.set=[this.fx(t,99),34];this.stop(1.4,()=>{const g2=g1;g2.x=this.fx(t,99);g2.y=34;this.give(g2);g2.think=.5})},{t,shot:true,xg,z1,fk:kind=='fk'})}
  endHalf(){const lv=this.T[0].score===this.T[1].score;this.pause=0;this.fl=null;this.owner=null;
   if(this.half==1){this.say(0,`Half-time: ${this.T[0].score}-${this.T[1].score}.`,'info');this.wait='ht'}
   else if(this.half==2){if(this.ko&&lv){this.say(0,'Level after 90 minutes. Extra time.','info');this.wait='et'}else this.finish()}
