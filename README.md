@@ -8,7 +8,7 @@ A football manager game for the browser. Draft a manager, eleven players and a b
 - `sound.js`: crowd, whistle and kicks, made in the browser
 - `engine.js`: match engine
 - `ui.js`: screens, tournament and online rules
-- `net.js`: phone-to-phone connection using [PeerJS](https://peerjs.com) (MIT, bundled as `peerjs.min.js`)
+- `net.js`: online connection through free public MQTT relays, plus a direct link with [PeerJS](https://peerjs.com) (MIT, bundled as `peerjs.min.js`) when it works
 
 Plain HTML and JavaScript with no build step. To run it locally: `python3 -m http.server`.
 
